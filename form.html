@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="Readora Seller Portal — Add, edit, and manage your book listings on Readora.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readora - Book Management (Add / Edit / Delete)</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#4a6fa5;--accent:#4fc3a1;--danger:#e74c3c;--darker:#1e2224;--light-bg:#f8f9fa;--white:#fff;--shadow:0 10px 30px rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+body{background:var(--light-bg);color:var(--darker);padding:40px 20px}
+.form-container{max-width:800px;margin:0 auto;background:var(--white);padding:40px;border-radius:20px;box-shadow:var(--shadow);border-top:5px solid var(--accent)}
+.form-header{text-align:center;margin-bottom:25px}
+.form-header h1{font-family:'Merriweather',serif;font-size:2rem;margin-bottom:10px}
+.mode-selector{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin-bottom:25px}
+.mode-btn{padding:8px 20px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-weight:600;border-radius:20px;cursor:pointer;transition:all .3s}
+.mode-btn.active,.mode-btn:hover{background:var(--primary);color:#fff}
+.seller-search-wrap{position:relative;flex:1;display:flex;align-items:center}
+.seller-search-wrap input{width:100%;padding-right:36px}
+.seller-search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#6c7a89;font-size:19px;line-height:1;width:28px;height:28px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.seller-search-clear:hover{background:#edf2f7;color:#1f2d3d}
+.seller-search-clear.visible{display:inline-flex}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.form-group{display:flex;flex-direction:column;margin-bottom:15px;position:relative}
+.full-width{grid-column:1/-1}
+.hidden{display:none!important}
+label{font-weight:600;font-size:.9rem;margin-bottom:8px;color:#2c3e50}
+label i{color:var(--primary);margin-right:5px}
+input,select,textarea{padding:12px 15px;border:1px solid #dcdde1;border-radius:8px;font-size:.95rem;background:#fdfdfd;transition:all .3s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,195,161,.15);background:#fff}
+textarea{resize:vertical;min-height:100px}
+input:read-only{background:#f1f2f6;cursor:not-allowed}
+input:disabled{background:#f1f2f6;cursor:not-allowed}
+.dropdown-wrap{position:relative;display:flex;align-items:center}
+.dropdown-wrap input{width:100%;padding-right:36px}
+.dropdown-wrap input:read-only{background:#fdfdfd;cursor:pointer}
+.dropdown-caret{position:absolute;right:14px;pointer-events:none;color:#718093;font-size:.82rem}
+.dropdown-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #dcdde1;border-radius:0 0 8px 8px;max-height:180px;overflow-y:auto;z-index:10;display:none;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.dropdown-item{padding:10px 15px;cursor:pointer;font-size:.9rem}
+.dropdown-item:hover{background:#f1f2f6;color:var(--primary)}
+.btn-submit{grid-column:1/-1;background:linear-gradient(135deg,var(--primary),#3a5985);color:#fff;padding:14px;border:none;border-radius:8px;font-size:1.1rem;font-weight:600;cursor:pointer;margin-top:10px;box-shadow:0 4px 15px rgba(74,111,165,.3)}
+.btn-sm{padding:8px 14px;border:none;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;background:var(--primary);color:#fff}
+.btn-sm.alt{background:var(--accent)}.btn-sm.red{background:var(--danger)}.btn-sm.gray{background:#8395a7}
+#response-message{display:none;padding:15px;border-radius:8px;text-align:center;margin-bottom:20px;font-weight:600;white-space:pre-line}
+.success-bg{background:#d4edda;color:#155724}.error-bg{background:#f8d7da;color:#721c24}
+.word-count{font-size:.75rem;color:#718093;text-align:right;margin-top:4px}
+.hint{font-size:.78rem;color:var(--danger);margin-top:4px;min-height:0}
+.seller-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f6ff;padding:10px 16px;border-radius:10px;margin-bottom:20px;font-size:.9rem}
+.or-divider{text-align:center;color:#718093;font-size:.85rem;margin:10px 0;display:flex;align-items:center;gap:10px}
+.or-divider:before,.or-divider:after{content:"";flex:1;height:1px;background:#dcdde1}
+.img-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.img-actions .btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 18px;border:1px solid rgba(18,54,92,.16);border-radius:10px;font-size:.92rem;box-shadow:0 4px 12px rgba(26,58,92,.2)}
+.img-actions .btn-sm:not(.alt):not(.red){background:#315f96;color:#fff}
+.img-actions .btn-sm.alt{background:#167b69;color:#fff}
+.img-actions .btn-sm:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 16px rgba(26,58,92,.25)}
+.img-actions .btn-sm:focus-visible{outline:3px solid rgba(79,195,161,.55);outline-offset:3px}
+#imgPreview{max-width:120px;max-height:120px;border-radius:8px;border:1px solid #dcdde1}
+.book-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:10px}
+.book-row img{width:44px;height:56px;object-fit:cover;border-radius:4px;background:#eee}
+.book-row .info{flex:1;min-width:0}
+.book-row .info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book-row .info small{color:#718093}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active:not(:disabled){transform:scale(.96);filter:brightness(.94)}
+button:focus-visible{outline:3px solid rgba(79,195,161,.45);outline-offset:2px}
+button:disabled{cursor:wait;opacity:.78}
+.btn-submit.is-loading,.btn-sm.is-loading{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.button-spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:button-spin .7s linear infinite;flex:none}
+@keyframes button-spin{to{transform:rotate(360deg)}}
+.custom-confirm-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,18,21,.62);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.custom-confirm-overlay.open{opacity:1;visibility:visible}
+.custom-confirm-dialog{width:min(100%,440px);padding:26px 26px 22px;background:#211b20;color:#f7f1f5;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.38);transform:translateY(10px) scale(.98);transition:transform .2s ease}
+.custom-confirm-overlay.open .custom-confirm-dialog{transform:translateY(0) scale(1)}
+.custom-confirm-title{font-size:18px;font-weight:600;margin-bottom:12px}
+.custom-confirm-message{font-size:14px;line-height:1.55;color:#e0d9df;overflow-wrap:anywhere}
+.custom-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.custom-confirm-actions button{min-width:88px;padding:10px 18px;border:0;border-radius:24px;font:600 14px 'Montserrat',sans-serif;cursor:pointer}
+.custom-confirm-cancel{background:#69315f;color:#fff}
+.custom-confirm-ok{background:#ed9cdf;color:#281d28}
+.camera-modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.82)}
+.camera-box{width:min(100%,460px);background:#1e2224;color:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.camera-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#15181a;font-weight:600;font-size:.95rem}
+.camera-video-wrap{position:relative;background:#000;aspect-ratio:3/4;max-height:62vh;display:flex;align-items:center;justify-content:center}
+#liveCamVideo{width:100%;height:100%;object-fit:cover;display:block}
+.camera-controls{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px;background:#15181a}
+.cam-shutter{width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:var(--accent);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){button{transition:none}.button-spinner{animation-duration:1.4s}}
+</style>
+    <script src="security-utils.js"></script>
+    <script src="readora-supabase.js?v=6"></script>
+    <meta property="og:title" content="Seller Panel — Manage Books on Readora">
+    <meta property="og:description" content="Add, edit, and manage your new and old book listings on Readora.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo2.webp">
+    <link rel="stylesheet" href="readora-theme.css">
+    <script src="readora-store.js"></script>
+</head>
+<body>
+<div class="form-container">
+  <div class="form-header">
+    <h1><i class="fa-solid fa-book-open"></i> Readora Seller Panel</h1>
+    <p>Add new books or securely modify/delete your existing listings.</p>
+  </div>
+
+  <!-- APP (seller is already signed in via the login page) -->
+  <p id="bootMsg" class="hint" style="text-align:center;margin:24px 0">Loading your account...</p>
+
+  <div id="app" class="hidden">
+    <div class="seller-bar">
+      <span><i class="fa-solid fa-user"></i> Logged in as <b id="sellerLabel"></b></span>
+      <button type="button" class="btn-sm gray" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="mode-selector">
+      <button type="button" class="mode-btn active" onclick="switchMode('add',this)">Add New Book</button>
+      <button type="button" class="mode-btn" onclick="switchMode('edit',this)">Edit / Modify</button>
+      <button type="button" class="mode-btn" onclick="switchMode('delete',this)">Delete Book</button>
+      <button type="button" class="mode-btn" onclick="switchMode('profile',this)"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+    </div>
+
+    <div id="response-message"></div>
+
+    <!-- My books (edit / delete) -->
+    <div id="listSection" class="hidden">
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <div class="seller-search-wrap"><input type="text" id="bookSearch" placeholder="Search my books..." oninput="syncSellerSearchClear();renderBooks()"><button type="button" id="bookSearchClear" class="seller-search-clear" aria-label="Clear search" onclick="clearSellerSearch()">&times;</button></div>
+        <button type="button" class="btn-sm" onclick="loadBooks()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="bookList"></div>
+    </div>
+
+    <!-- Edit profile (details come from the Users sheet) -->
+    <form id="profileSection" class="hidden" onsubmit="saveProfile(event)">
+      <div class="form-grid">
+        <div class="form-group"><label><i class="fa-solid fa-envelope"></i> Email Address (cannot be changed)</label><input type="email" id="pfEmail" readonly></div>
+        <div class="form-group"><label><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="pfName" required></div>
+        <div class="form-group"><label><i class="fa-brands fa-whatsapp"></i> WhatsApp number</label><input type="tel" id="pfPhone" maxlength="14" required></div>
+        <div class="form-group"><label><i class="fa-solid fa-store"></i> Shop / Store Name</label><input type="text" id="pfShop" required></div>
+        <div class="form-group full-width"><label><i class="fa-solid fa-location-dot"></i> Address</label><input type="text" id="pfAddress" required></div>
+        <div class="form-group"><label><i class="fa-solid fa-city"></i> City</label><input type="text" id="pfCity" required></div>
+        <div class="form-group"><label><i class="fa-solid fa-map-pin"></i> PIN Code</label><input type="text" id="pfPin" maxlength="6" inputmode="numeric" required></div>
+        <button type="submit" id="pfBtn" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+      </div>
+    </form>
+
+    <form id="bookForm" onsubmit="handleFormSubmit(event)">
+      <div class="form-grid">
+        <div id="bookIdGroup" class="form-group full-width hidden">
+          <label><i class="fa-solid fa-id-badge"></i> Your Book ID</label>
+          <input type="text" id="BookId" name="BookId" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address (from your account)</label>
+          <input type="email" id="EmailAddress" name="Email Address" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Seller Name (from your account)</label>
+          <input type="text" id="SellerName" name="Seller name" readonly>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-language"></i> Language</label>
+          <select name="Language" id="languageSelect" onchange="handleLanguageChange()" required>
+            <option value="" hidden disabled selected>Select Language</option>
+            <option value="English">English</option>
+            <option value="Bengali">Bengali</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-layer-group"></i> Category (Genre)</label>
+          <div class="dropdown-wrap">
+            <input type="text" id="categorySearch" placeholder="Select genre..." readonly onclick="toggleDropdown('category')" autocomplete="off">
+            <i class="fa-solid fa-chevron-down dropdown-caret" aria-hidden="true"></i>
+          </div>
+          <input type="hidden" name="Category" id="CategoryValue">
+          <div id="categoryDropdown" class="dropdown-list"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-building"></i> Publishers</label>
+          <div class="dropdown-wrap">
+            <input type="text" id="publisherSearch" placeholder="Select publisher..." readonly onclick="toggleDropdown('publisher')" autocomplete="off">
+            <i class="fa-solid fa-chevron-down dropdown-caret" aria-hidden="true"></i>
+          </div>
+          <input type="hidden" name="Publishers" id="PublisherValue">
+          <div id="publisherDropdown" class="dropdown-list"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-book"></i> Book Title</label>
+          <input type="text" id="bookTitle" name="Book Title" class="lang-field" placeholder="Enter book title" oninput="checkLangFields()">
+          <div class="hint" id="bookTitle-err"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-feather"></i> Author</label>
+          <input type="text" id="authorName" name="Author" class="lang-field" placeholder="Author name" oninput="checkLangFields()">
+          <div class="hint" id="authorName-err"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-barcode"></i> ISBN</label>
+          <input type="text" name="ISBN" placeholder="9780062315007">
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-dollar-sign"></i> New Price ($)</label>
+          <input type="number" step="0.01" name="New Price" placeholder="150">
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-tags"></i> Old Price ($)</label>
+          <input type="number" step="0.01" name="Old Price" placeholder="150">
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-star-half-stroke"></i> Condition</label>
+          <select name="Condition" id="conditionSelect" onchange="handleConditionChange()"><option value="New">New</option><option value="Old">Old</option></select>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-circle-check"></i> Status</label>
+          <select name="Status" id="statusSelect"><option value="New Arrival">New Arrival</option><option value="Best Selling">Best Selling</option><option value="Both">Both</option><option value="None">None</option></select>
+        </div>
+
+        <!-- Image: URL or upload (Camera only when Condition is Old) -->
+        <div class="form-group full-width">
+          <div id="oldBookPhotoNotice" class="hidden" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px 14px;border-radius:8px;font-size:.86rem;font-weight:600;margin-bottom:10px;">
+            <i class="fa-solid fa-camera"></i> For old books, photos can only be captured live via camera—image URL and gallery uploads are disabled to ensure authentic condition photos.
+          </div>
+          <div id="imageUrlWrap">
+            <label><i class="fa-solid fa-image"></i> Image URL</label>
+            <input type="url" id="imageUrl" name="Image" placeholder="https://example.com/book-cover.jpg" style="width:100%">
+            <div class="or-divider">OR</div>
+          </div>
+          <div class="img-actions">
+            <button type="button" class="btn-sm" onclick="openLiveCamera()"><i class="fa-solid fa-camera"></i> Take Photo</button>
+            <button type="button" id="galBtn" class="btn-sm alt" onclick="document.getElementById('galInput').click()"><i class="fa-solid fa-images"></i> Choose from Gallery</button>
+            <img id="imgPreview" class="hidden" alt="Selected image">
+            <button type="button" id="imgRemove" class="btn-sm red hidden" onclick="clearImage()">Remove</button>
+          </div>
+          <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="pickImage(this, 'camera')">
+          <input type="file" id="galInput" accept="image/*" class="hidden" onchange="pickImage(this, 'gallery')">
+        </div>
+
+        <!-- Live Camera Viewfinder Modal (prevents folder/gallery selection) -->
+        <div id="cameraModal" class="camera-modal hidden" role="dialog" aria-modal="true" aria-label="Live Camera">
+          <div class="camera-box">
+            <div class="camera-head">
+              <span><i class="fa-solid fa-camera"></i> Capture Book Photo</span>
+              <button type="button" class="btn-sm gray" onclick="closeLiveCamera()">Close</button>
+            </div>
+            <div class="camera-video-wrap">
+              <video id="liveCamVideo" autoplay playsinline muted></video>
+            </div>
+            <div class="camera-controls">
+              <button type="button" class="btn-sm" onclick="switchCameraFacing()"><i class="fa-solid fa-camera-rotate"></i> Flip</button>
+              <button type="button" class="cam-shutter" onclick="snapLivePhoto()" title="Capture Photo" aria-label="Capture Photo"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label><i class="fa-solid fa-align-left"></i> Description (Max 150 words)</label>
+          <textarea name="Description" id="descriptionField" class="lang-field" placeholder="Write description..." oninput="checkWordCount(this);checkLangFields()"></textarea>
+          <div class="hint" id="descriptionField-err"></div>
+          <div class="word-count"><span id="wordCountDisplay">0</span>/150 words</div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Add Book to Spreadsheet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const scriptURL = 'https://script.google.com/macros/s/AKfycbytkKNosSa4ntwBl7RqFn0JtxK4Gy8EkoiWTgaSgjl_OcMoB-25C4qmTsWCbx46oRn-XQ/exec';
+let mode = 'add', seller = null, profile = null, token = null, books = [], selectedImage = null, selectedImageSource = null;
+let camStream = null, camFacing = 'environment';
+const $ = id => document.getElementById(id);
+
+function safeNavigate(target) {
+  try {
+    if (!location.origin || location.origin === 'null' || location.protocol === 'blob:' || location.protocol === 'about:') {
+      return false;
+    }
+    location.replace(target);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+const datasets = {
+  English: {
+    category: ["Novel","Fiction","Short Stories","Poetry","Drama","Mystery","History","Biography","Science Fiction","Travel","Children's","Essays"],
+    publisher: ["Penguin Books","HarperCollins","Oxford University Press","Random House","Macmillan","Bloomsbury","Other"]
+  },
+  Bengali: {
+    category: ["উপন্যাস","গল্প","ছোটগল্প","কবিতা","নাটক","রহস্য","ইতিহাস","জীবনী","বিজ্ঞান কল্পকাহিনি","ভ্রমণ","শিশুসাহিত্য","প্রবন্ধ"],
+    publisher: ["আনন্দ পাবলিশার্স","দে'জ পাবলিশিং","পত্রভারতী","সাহিত্য সংসদ","মিত্র ও ঘোষ পাবলিশার্স","দীপ প্রকাশন","অন্যান্য"]
+  }
+};
+
+async function loadCustomCatalogOptions() {
+  try {
+    const res = typeof sbPublicQuery === 'function'
+      ? await sbPublicQuery('catalog_options', 'select=type,language,name&order=name.asc')
+      : null;
+    if (!res) return;
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+    rows.forEach(r => {
+      const lang = r.language;
+      const key = r.type === 'publication' ? 'publisher' : (r.type === 'category' ? 'category' : '');
+      const val = String(r.name || '').trim();
+      if (!lang || !key || !val || !datasets[lang] || !Array.isArray(datasets[lang][key])) return;
+      if (!datasets[lang][key].some(item => item.toLowerCase() === val.toLowerCase())) {
+        datasets[lang][key].push(val);
+      }
+    });
+  } catch (e) { /* keep built-in lists if offline */ }
+}
+loadCustomCatalogOptions();
+
+const placeholders = {
+  English: {bookTitle:"Enter book title in English", authorName:"Author name in English", descriptionField:"Write description in English..."},
+  Bengali: {bookTitle:"বইয়ের নাম বাংলায় লিখুন", authorName:"লেখকের নাম বাংলায়", descriptionField:"বাংলায় বিবরণ লিখুন..."}
+};
+
+/* ---------- API layer: one web app, every call carries the login token ---------- */
+const api = {
+  post: body => fetch(scriptURL, { method: 'POST', body: JSON.stringify({ ...body, token }) })
+    .then(r => r.json())
+    .then(r => { if (r && r.code === 'auth') logout(); return r; }),          // session expired -> login page
+  getProfile: () => api.post({ action: 'getProfile' }),
+  saveProfile: p => api.post({ action: 'updateProfile', ...p }),
+  getMyBooks: () => api.post({ action: 'getMyBooks' }),                         // read from the seller's own sheet
+  saveBook: (action, data) => api.post({ action, ...data })                     // 'add' | 'edit' | 'delete'
+};
+
+/* ---------- Messages ---------- */
+function showMessage(text, ok) {
+  const m = $('response-message');
+  m.textContent = text; m.className = ok ? 'success-bg' : 'error-bg'; m.style.display = 'block';
+  m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function setButtonLoading(button, label) {
+  if (!button) return;
+  button.dataset.originalHtml = button.innerHTML;
+  button.disabled = true;
+  button.classList.add('is-loading');
+  button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span>' + label;
+}
+function clearButtonLoading(button) {
+  if (!button) return;
+  button.disabled = false;
+  button.classList.remove('is-loading');
+  if (button.dataset.originalHtml !== undefined) {
+    button.innerHTML = button.dataset.originalHtml;
+    delete button.dataset.originalHtml;
+  }
+}
+function showActionResult(r, fallback, failure) {
+  const ok = !!(r && (r.ok === true || r.success === true));
+  const detail = r && r.message;
+  showMessage(ok ? 'Done! ' + (detail || fallback) : (detail || failure), ok);
+}
+function showCustomConfirm(message, title = 'Please confirm', confirmLabel = 'OK') {
+  return new Promise(resolve => {
+    let overlay = $('custom-confirm-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'custom-confirm-overlay';
+      overlay.className = 'custom-confirm-overlay';
+      overlay.innerHTML = '<div class="custom-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="custom-confirm-title" aria-describedby="custom-confirm-message"><h2 id="custom-confirm-title" class="custom-confirm-title"></h2><p id="custom-confirm-message" class="custom-confirm-message"></p><div class="custom-confirm-actions"><button type="button" class="custom-confirm-cancel">Cancel</button><button type="button" class="custom-confirm-ok"></button></div></div>';
+      document.body.appendChild(overlay);
+    }
+
+    const titleNode = $('custom-confirm-title');
+    const messageNode = $('custom-confirm-message');
+    const cancelButton = overlay.querySelector('.custom-confirm-cancel');
+    const confirmButton = overlay.querySelector('.custom-confirm-ok');
+    const previousFocus = document.activeElement;
+    let settled = false;
+    titleNode.textContent = title;
+    messageNode.textContent = message;
+    confirmButton.textContent = confirmLabel;
+
+    const finish = confirmed => {
+      if (settled) return;
+      settled = true;
+      overlay.classList.remove('open');
+      document.removeEventListener('keydown', onKeyDown);
+      setTimeout(() => { if (previousFocus && previousFocus.focus) previousFocus.focus(); }, 0);
+      resolve(confirmed);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    };
+
+    cancelButton.onclick = () => finish(false);
+    confirmButton.onclick = () => finish(true);
+    overlay.onclick = event => { if (event.target === overlay) finish(false); };
+    document.addEventListener('keydown', onKeyDown);
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      cancelButton.focus();
+    });
+  });
+}
+
+/* ---------- Session (created by log.html) ---------- */
+
+/* ---------- Seller Search Clear ---------- */
+function syncSellerSearchClear() {
+  const inp = $('bookSearch'), btn = $('bookSearchClear');
+  if (inp && btn) btn.classList.toggle('visible', inp.value.length > 0);
+}
+function clearSellerSearch() {
+  const inp = $('bookSearch');
+  if (!inp) return;
+  inp.value = '';
+  syncSellerSearchClear();
+  inp.focus();
+  renderBooks();
+}
+
+/* ---------- 10-Min Idle Auto-Logout & Unsaved Form Draft Cache ---------- */
+const SELLER_IDLE_MS = 10 * 60 * 1000;
+let sellerIdleTimer = null;
+let sellerLastActivity = Date.now();
+
+function sellerDraftKey(kind) {
+  const email = (seller && seller.email) ? String(seller.email).toLowerCase() : 'guest';
+  return 'readora_seller_draft_' + kind + '_' + email;
+}
+
+function saveSellerFormDrafts() {
+  try {
+    if (!seller || !seller.email) return;
+    const bookForm = $('bookForm');
+    if (bookForm && !bookForm.classList.contains('hidden')) {
+      const data = {};
+      let hasUserInput = false;
+      bookForm.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'file' || el.readOnly) return;
+        const key = el.id || el.name;
+        if (!key) return;
+        data[key] = el.type === 'checkbox' ? el.checked : el.value;
+        if (['bookTitle', 'authorName', 'descriptionField', 'imageUrl', 'ISBN', 'New Price', 'Old Price'].includes(key) && String(el.value || '').trim()) {
+          hasUserInput = true;
+        }
+      });
+      if (hasUserInput) {
+        localStorage.setItem(sellerDraftKey('book'), JSON.stringify({
+          mode: mode,
+          bookId: ($('BookId') && $('BookId').value) || '',
+          fields: data,
+          savedAt: Date.now()
+        }));
+      }
+    }
+    const pfForm = $('profileSection');
+    if (pfForm && !pfForm.classList.contains('hidden')) {
+      const pf = {};
+      pfForm.querySelectorAll('input').forEach(el => {
+        if (!el.readOnly && el.id) pf[el.id] = el.value;
+      });
+      if (Object.keys(pf).length) {
+        localStorage.setItem(sellerDraftKey('profile'), JSON.stringify({ fields: pf, savedAt: Date.now() }));
+      }
+    }
+  } catch (e) {}
+}
+
+function clearSellerFormDraft(kind) {
+  try { localStorage.removeItem(sellerDraftKey(kind)); } catch (e) {}
+}
+
+function restoreSellerBookDraft() {
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('book'));
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (!draft || !draft.fields) return;
+    if (draft.mode === 'add') {
+      const f = $('bookForm');
+      if (!f) return;
+      Object.entries(draft.fields).forEach(([k, v]) => {
+        const el = $(k) || f.elements[k];
+        if (el && el.type !== 'file' && !el.readOnly) {
+          if (el.type === 'checkbox') el.checked = !!v;
+          else el.value = v;
+        }
+      });
+      if (typeof handleLanguageChange === 'function') handleLanguageChange(true);
+      if (typeof handleConditionChange === 'function') handleConditionChange();
+      if ($('descriptionField') && typeof checkWordCount === 'function') checkWordCount($('descriptionField'));
+      showMessage('Restored your unsaved book draft from this device.', true);
+    }
+  } catch (e) {}
+}
+
+function resetSellerIdleTimer() {
+  sellerLastActivity = Date.now();
+  clearTimeout(sellerIdleTimer);
+  sellerIdleTimer = setTimeout(() => {
+    saveSellerFormDrafts();
+    alert('You were logged out after 10 minutes of inactivity. Your unsaved form inputs have been saved on this device.');
+    logout();
+  }, SELLER_IDLE_MS);
+}
+
+(function initSellerIdleAndDrafts() {
+  ['click', 'keydown', 'input', 'change', 'touchstart', 'scroll', 'mousemove'].forEach(ev => {
+    window.addEventListener(ev, () => {
+      if (Date.now() - sellerLastActivity > 1000) resetSellerIdleTimer();
+    }, { passive: true });
+  });
+  document.addEventListener('input', () => saveSellerFormDrafts(), true);
+  document.addEventListener('change', () => saveSellerFormDrafts(), true);
+  window.addEventListener('beforeunload', () => saveSellerFormDrafts());
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - sellerLastActivity >= SELLER_IDLE_MS) {
+      saveSellerFormDrafts();
+      alert('Session expired after 10 minutes of inactivity. Your unsaved form inputs have been saved on this device.');
+      logout();
+    }
+  });
+  resetSellerIdleTimer();
+})();
+
+function logout() {
+  if (token) { try { fetch(scriptURL, { method: 'POST', body: JSON.stringify({ action: 'logout', token }), keepalive: true }); } catch (e) {} }
+  try { sessionStorage.removeItem('readora_user'); sessionStorage.removeItem('seller'); } catch (e) {}
+  safeNavigate('log.html');
+}
+function enterApp() {
+  $('bootMsg').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('sellerLabel').textContent = seller.name; fillSeller();
+}
+function fillSeller() { $('SellerName').value = seller.name; $('EmailAddress').value = seller.email; }
+
+function backToLogin(msg) {
+  $('bootMsg').innerHTML = '';
+  $('bootMsg').append(msg + ' ');
+  const a = document.createElement('a'); a.href = 'log.html'; a.textContent = 'Go to login'; $('bootMsg').append(a);
+  setTimeout(() => safeNavigate('log.html'), 3000);
+}
+
+(function startSession() {
+  let u = null;
+  try { u = JSON.parse(sessionStorage.getItem('readora_user') || 'null'); } catch (e) {}
+  if (!u) return backToLogin('You are not logged in.');
+  if (u.role === 'admin') { safeNavigate('admin.html'); return; }        // admin has its own page
+  if (u.role !== 'seller') return backToLogin('This panel is only for sellers.');
+  if (!u.token) return backToLogin('Login token missing - the server may still be running old code (deploy a New version). Please login again.');
+  token = u.token;
+  // name + email are fetched from the Users sheet (the server also opens / creates this seller's own sheet)
+  api.getProfile().then(r => {
+    if (r && r.success && r.profile) {
+      profile = r.profile;
+      seller = { email: profile.email, name: profile.name };
+      setTimeout(restoreSellerBookDraft, 150);
+      enterApp();
+    } else {
+      console.error('getProfile failed', r);
+      $('bootMsg').textContent = 'Could not load your account: ' + ((r && r.message) || 'unknown server answer') + ' (reload the page, or login again)';
+    }
+  }).catch(err => {
+    console.error(err);
+    $('bootMsg').textContent = 'Could not reach the server. Check that the web app is deployed (Execute as: Me, Who has access: Anyone) and that this page uses its /exec URL.';
+  });
+})();
+
+/* ---------- Modes ---------- */
+function switchMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  $('response-message').style.display = 'none';
+  resetForm();
+  const isBook = m !== 'profile';
+  $('profileSection').classList.toggle('hidden', isBook);
+  $('listSection').classList.toggle('hidden', m === 'add' || !isBook);
+  $('bookForm').classList.toggle('hidden', !isBook || m === 'delete' || m === 'edit');   // edit: form appears after picking a book
+  $('bookIdGroup').classList.toggle('hidden', m !== 'edit');
+  $('submitBtn').innerHTML = m === 'edit' ? '<i class="fa-solid fa-floppy-disk"></i> Save Changes' : '<i class="fa-solid fa-paper-plane"></i> Add Book to Spreadsheet';
+  if (m === 'profile') fillProfile();
+  else if (m !== 'add') loadBooks();
+}
+
+/* ---------- Edit profile ---------- */
+function fillProfile() {
+  $('pfEmail').value = profile.email; $('pfName').value = profile.name;
+  $('pfPhone').value = String(profile.phone || '').replace(/^91(?=\d{10}$)/, '');
+  $('pfShop').value = profile.shopName; $('pfAddress').value = profile.address;
+  $('pfCity').value = profile.city; $('pfPin').value = profile.pincode;
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('profile'));
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (draft && draft.fields) {
+        let restored = false;
+        Object.entries(draft.fields).forEach(([id, val]) => {
+          const el = $(id);
+          if (el && !el.readOnly && val !== undefined && String(val) !== String(el.value)) {
+            el.value = val;
+            restored = true;
+          }
+        });
+        if (restored) showMessage('Restored your unsaved profile draft from this device.', true);
+      }
+    }
+  } catch (e) {}
+}
+function saveProfile(e) {
+  e.preventDefault();
+  const p = { name: $('pfName').value.trim(), phone: $('pfPhone').value.trim(), shopName: $('pfShop').value.trim(),
+              address: $('pfAddress').value.trim(), city: $('pfCity').value.trim(), pincode: $('pfPin').value.trim() };
+  if (!/^(?:\+?91|0)?[6-9]\d{9}$/.test(p.phone.replace(/[\s-]/g, ''))) return showMessage('Enter a valid 10-digit mobile number.', false);
+  if (!/^\d{6}$/.test(p.pincode)) return showMessage('PIN code must be 6 digits.', false);
+  $('pfBtn').disabled = true;
+  api.saveProfile(p).then(r => {
+    showMessage(r.message || (r.success ? 'Profile updated.' : 'Could not save.'), !!r.success);
+    if (r.success && r.profile) {
+      clearSellerFormDraft('profile');
+      profile = r.profile; seller.name = profile.name;
+      $('sellerLabel').textContent = seller.name; fillSeller(); fillProfile();
+      try { const u = JSON.parse(sessionStorage.getItem('readora_user')); u.name = profile.name; u.shopName = profile.shopName; sessionStorage.setItem('readora_user', JSON.stringify(u)); } catch (err) {}
+    }
+  }).catch(() => showMessage('Could not connect. Try again.', false))
+    .finally(() => { $('pfBtn').disabled = false; });
+}
+function resetForm() { $('bookForm').reset(); clearImage(); handleLanguageChange(); handleConditionChange(); $('wordCountDisplay').innerText = 0; fillSeller(); }
+
+/* ---------- My books (only this seller's sheet) ---------- */
+function loadBooks() {
+  $('bookList').textContent = 'Loading your books...';
+  api.getMyBooks().then(d => {
+    if (d.ok) { books = d.books || []; renderBooks(); }
+    else $('bookList').textContent = d.error || 'Could not load books.';
+  }).catch(() => $('bookList').textContent = 'Could not load books.');
+}
+function renderBooks() {
+  const q = $('bookSearch').value.toLowerCase(), list = $('bookList'); list.innerHTML = '';
+  const shown = books.filter(b => (String(b['Book Title']) + ' ' + b.BookId + ' ' + b.Author).toLowerCase().includes(q));
+  if (!shown.length) { list.textContent = 'No books found.'; return; }
+  shown.forEach(b => {
+    const row = document.createElement('div'); row.className = 'book-row';
+    const img = document.createElement('img'); if (b.Image) img.src = b.Image;
+    const info = document.createElement('div'); info.className = 'info';
+    const t = document.createElement('b'); t.textContent = b['Book Title'] || '(no title)';
+    const s = document.createElement('small'); s.textContent = (b.BookId || '') + ' · ' + (b.Author || '');
+    info.append(t, s);
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.className = 'btn-sm' + (mode === 'delete' ? ' red' : '');
+    btn.textContent = mode === 'delete' ? 'Delete' : 'Edit';
+    btn.onclick = () => mode === 'delete' ? deleteBook(b, btn) : editBook(b);
+    row.append(img, info, btn); list.appendChild(row);
+  });
+}
+function editBook(b) {
+  $('bookForm').classList.remove('hidden');
+  const f = $('bookForm');
+  [...f.elements].forEach(el => { if (el.name && b[el.name] !== undefined && el.type !== 'file') el.value = b[el.name]; });
+  fillSeller();
+  handleLanguageChange(true);
+  $('categorySearch').value = $('CategoryValue').value = b.Category || '';
+  $('publisherSearch').value = $('PublisherValue').value = b.Publishers || '';
+  try {
+    const raw = localStorage.getItem(sellerDraftKey('book'));
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (draft && draft.mode === 'edit' && String(draft.bookId || '') === String(b.BookId || '') && draft.fields) {
+        Object.entries(draft.fields).forEach(([k, v]) => {
+          const el = $(k) || f.elements[k];
+          if (el && el.type !== 'file' && !el.readOnly) {
+            if (el.type === 'checkbox') el.checked = !!v;
+            else el.value = v;
+          }
+        });
+        showMessage('Restored your unsaved edit draft for this book.', true);
+      }
+    }
+  } catch (e) {}
+  handleConditionChange(); checkWordCount($('descriptionField')); checkLangFields();
+  f.scrollIntoView({ behavior: 'smooth' });
+}
+function deleteBook(b, button) {
+  showCustomConfirm('Delete "' + (b['Book Title'] || b.BookId) + '"? This cannot be undone.', 'Delete book?', 'Delete')
+    .then(confirmed => {
+      if (!confirmed) return;
+      setButtonLoading(button, 'Deleting...');
+      api.saveBook('delete', { BookId: b.BookId, 'Email Address': seller.email, Image: b.Image || '' })
+        .then(r => { showActionResult(r, 'Book deleted successfully.', 'Delete failed.'); if (r && r.ok) loadBooks(); })
+        .catch(() => showMessage('Error deleting book.', false))
+        .finally(() => clearButtonLoading(button));
+    });
+}
+
+/* ---------- Language + dropdowns ---------- */
+function handleLanguageChange(keep) {
+  const lang = $('languageSelect').value;
+  if (!keep) { ['categorySearch','CategoryValue','publisherSearch','PublisherValue'].forEach(i => $(i).value = ''); }
+  const p = placeholders[lang];
+  if (p) Object.keys(p).forEach(id => $(id).placeholder = p[id]);
+  checkLangFields();
+}
+function toggleDropdown(type) {
+  const dd = $(type + 'Dropdown');
+  const isOpen = dd.style.display === 'block';
+  document.querySelectorAll('.dropdown-list').forEach(d => d.style.display = 'none');
+  if (!isOpen) renderDropdown(type, false);
+}
+function renderDropdown(type, typing) {
+  const lang = $('languageSelect').value, dd = $(type + 'Dropdown');
+  if (!lang) { dd.style.display = 'none'; showMessage('Please select a language first.', false); return; }
+  if (typing) $(type[0].toUpperCase() + type.slice(1) + 'Value').value = '';   // must pick from list
+  const q = $(type + 'Search').value.toLowerCase();
+  const items = datasets[lang][type].filter(i => !typing || i.toLowerCase().includes(q));
+  dd.innerHTML = '';
+  items.forEach(item => {
+    const d = document.createElement('div'); d.className = 'dropdown-item'; d.textContent = item;
+    d.onmousedown = () => { $(type + 'Search').value = item; $(type[0].toUpperCase() + type.slice(1) + 'Value').value = item; dd.style.display = 'none'; };
+    dd.appendChild(d);
+  });
+  dd.style.display = items.length ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.form-group')) document.querySelectorAll('.dropdown-list').forEach(d => d.style.display = 'none');
+});
+
+/* ---------- Language validation ---------- */
+const BN = /[\u0980-\u09FF]/, LAT = /[A-Za-z]/;
+function langError(v, lang) {
+  if (!v.trim() || !lang) return '';
+  if (lang === 'Bengali') return (LAT.test(v) || !BN.test(v)) ? 'Language is Bengali: please write this in Bengali only (বাংলায় লিখুন).' : '';
+  return BN.test(v) ? 'Language is English: please write this in English only.' : '';
+}
+function checkLangFields() {
+  const lang = $('languageSelect').value; let ok = true;
+  document.querySelectorAll('.lang-field').forEach(el => {
+    const err = langError(el.value, lang); $(el.id + '-err').textContent = err; if (err) ok = false;
+  });
+  return ok;
+}
+function checkWordCount(t) {
+  const w = t.value.trim().split(/\s+/).filter(Boolean);
+  if (w.length > 150) { alert('Description cannot exceed 150 words!'); t.value = w.slice(0, 150).join(' '); $('wordCountDisplay').innerText = 150; }
+  else $('wordCountDisplay').innerText = w.length;
+}
+
+/* ---------- Image: camera / gallery ---------- */
+async function openLiveCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('camInput').click();
+    return;
+  }
+  try {
+    closeLiveCamera(true);
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: camFacing } },
+      audio: false
+    });
+    const video = $('liveCamVideo');
+    video.srcObject = camStream;
+    $('cameraModal').classList.remove('hidden');
+  } catch (err) {
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.matchMedia('(max-width: 768px)').matches;
+    const msg = 'Camera access was blocked or unavailable. Please allow camera permission in your browser.'
+      + (isMobile ? '\nTap the three dots ⋮ in the top-right corner -> Settings -> Site settings -> Find Camera -> Allow' : '');
+    showMessage(msg, false);
+  }
+}
+
+function switchCameraFacing() {
+  camFacing = camFacing === 'environment' ? 'user' : 'environment';
+  openLiveCamera();
+}
+
+function snapLivePhoto() {
+  const video = $('liveCamVideo');
+  if (!video || !video.videoWidth) return;
+  const s = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(video.videoWidth * s);
+  c.height = Math.round(video.videoHeight * s);
+  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL('image/jpeg', 0.76);
+  selectedImageSource = 'camera';
+  selectedImage = { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', data: dataUrl.split(',')[1] };
+  $('imgPreview').src = dataUrl;
+  $('imgPreview').classList.remove('hidden');
+  $('imgRemove').classList.remove('hidden');
+  $('imageUrl').value = '';
+  $('imageUrl').disabled = true;
+  closeLiveCamera();
+}
+
+function closeLiveCamera(keepModal) {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  const video = $('liveCamVideo');
+  if (video) video.srcObject = null;
+  if (!keepModal) $('cameraModal').classList.add('hidden');
+}
+
+function handleConditionChange() {
+  const isOld = $('conditionSelect') && $('conditionSelect').value === 'Old';
+  const statusEl = $('statusSelect');
+  if (statusEl) {
+    [...statusEl.options].forEach(opt => {
+      const hideOpt = isOld && opt.value !== 'None';
+      opt.hidden = hideOpt;
+      opt.disabled = hideOpt;
+    });
+    if (isOld) statusEl.value = 'None';
+  }
+  $('imageUrlWrap').classList.toggle('hidden', isOld);
+  $('galBtn').classList.toggle('hidden', isOld);
+  $('oldBookPhotoNotice').classList.toggle('hidden', !isOld);
+  if (isOld) {
+    $('imageUrl').value = '';
+    if (selectedImage && selectedImageSource === 'gallery') clearImage();
+  }
+}
+
+function pickImage(input, source) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { showMessage('Please choose an image file.', false); return; }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', 0.76);
+    selectedImageSource = source || 'camera';
+    selectedImage = { name: f.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', data: dataUrl.split(',')[1] };
+    $('imgPreview').src = dataUrl; $('imgPreview').classList.remove('hidden'); $('imgRemove').classList.remove('hidden');
+    $('imageUrl').value = ''; $('imageUrl').disabled = true;
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+function clearImage() {
+  closeLiveCamera();
+  selectedImage = null;
+  selectedImageSource = null;
+  $('imgPreview').classList.add('hidden'); $('imgRemove').classList.add('hidden');
+  $('imageUrl').disabled = false;
+}
+
+/* ---------- Submit (add / edit) ---------- */
+function handleFormSubmit(event) {
+  event.preventDefault();
+  const form = $('bookForm');
+  if (!$('languageSelect').value) return showMessage('Please select a language.', false);
+  if (!$('CategoryValue').value) return showMessage('Please select a category from the dropdown.', false);
+  if (!$('PublisherValue').value) return showMessage('Please select a publisher from the dropdown.', false);
+  if (!$('bookTitle').value.trim() || !$('authorName').value.trim()) return showMessage('Book title and author are required.', false);
+  if (form.elements['New Price'].value.trim() === '' || form.elements['Old Price'].value.trim() === '') return showMessage('New Price and Old Price are required.', false);
+  if (!selectedImage && !$('imageUrl').value.trim()) return showMessage('Book image is required.', false);
+  if (!$('descriptionField').value.trim()) return showMessage('Description is required.', false);
+  if (!checkLangFields()) return showMessage('Book title, author and description must be written in ' + $('languageSelect').value + ' only.', false);
+
+  const data = {};
+  new FormData(form).forEach((v, k) => data[k] = v);
+  if (selectedImage) { data.imageBase64 = selectedImage.data; data.imageMime = selectedImage.mime; data.imageName = selectedImage.name; } // provisional names
+  const submitButton = $('submitBtn');
+  const actionLabel = mode === 'edit' ? 'Saving...' : 'Adding...';
+  setButtonLoading(submitButton, actionLabel);
+  api.saveBook(mode === 'edit' ? 'edit' : 'add', data)
+    .then(r => {
+      showActionResult(r, mode === 'edit' ? 'Book updated successfully.' : 'Book added successfully.', 'Book save failed.');
+      if (r && (r.ok === true || r.success === true)) {
+        clearSellerFormDraft('book');
+        resetForm();
+        if (mode === 'edit') { $('bookForm').classList.add('hidden'); loadBooks(); }
+        else if (mode === 'add') loadBooks();
+      }
+    })
+    .catch(error => showMessage((error && error.message) || 'Error submitting form. Check your connection and Apps Script deployment.', false))
+    .finally(() => clearButtonLoading(submitButton));
+}
+</script>
+</body>
+</html>
